@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@aws-sdk/s3-request-presigner": "^3.930.0",
+    "aws-sdk": "^2.1692.0",
+    "multer": "^2.0.2",
+    "multer-s3": "^3.0.1",
+    "winston": "^3.18.3"
+  }
+}

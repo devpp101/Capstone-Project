@@ -1,0 +1,91 @@
+# Update $baseUrl and $auth if needed
+$baseUrl = 'https://blue2-245bf-default-rtdb.firebaseio.com'
+$auth = ''  # set like '?auth=YOUR_ID_TOKEN' if required
+
+function NowMs { [int64]((Get-Date).ToUniversalTime() - [datetime]'1970-01-01').TotalMilliseconds }
+
+$cios = @(
+  @{
+    name = 'Chess Club'
+    pfp = 'https://placecats.com/200/200'
+    description = 'Casual & competitive chess meetups every week.'
+    public = $true
+    createdAt = NowMs
+    members = @{
+      'uid_admin_1' = @{ role = 'admin'; joinedAt = NowMs }
+      'uid_user_2'  = @{ role = 'member'; joinedAt = NowMs }
+    }
+    events = @{ 'event_chess_1' = $true }
+    announcements = @{
+      'ann_1' = @{
+        postedAt = NowMs
+        description = 'Welcome to the new semester! First meetup Friday.'
+        media = @{ type = 'image'; url = 'https://placecats.com/600/400' }
+      }
+    }
+    banned = @{}
+  }
+  @{
+    name = 'Robotics Society'
+    pfp = 'https://placecats.com/201/201'
+    description = 'Build robots and compete in challenges.'
+    public = $false
+    createdAt = NowMs
+    members = @{
+      'uid_admin_3' = @{ role = 'admin'; joinedAt = NowMs }
+      'uid_user_4'  = @{ role = 'member'; joinedAt = NowMs }
+    }
+    events = @{ 'event_rob_1' = $true; 'event_rob_2' = $true }
+    announcements = @{}
+    banned = @{
+      'uid_bad_1' = @{ reason = 'Violation'; bannedAt = NowMs }
+    }
+  }
+  @{
+    name = 'Environmental Club'
+    pfp = 'https://picsum.photos/202/202'
+    description = 'Community projects and campus cleanups.'
+    public = $true
+    createdAt = NowMs
+    members = @{
+      'uid_user_5' = @{ role = 'member'; joinedAt = NowMs }
+    }
+    events = @{ 'event_env_1' = $true }
+    announcements = @{
+      'ann_2' = @{
+        postedAt = NowMs
+        description = 'Tree planting this Saturday. Meet at 9am.'
+        media = @{ type = 'image'; url = 'https://placecats.com/603/402' }
+      }
+    }
+    banned = @{}
+  }
+  @{
+    name = 'Drama Troupe'
+    pfp = 'https://placecats.com/203/203'
+    description = 'Acting workshops and seasonal productions.'
+    public = $false
+    createdAt = NowMs
+    members = @{
+      'uid_admin_6' = @{ role = 'admin'; joinedAt = NowMs }
+      'uid_user_7'  = @{ role = 'member'; joinedAt = NowMs }
+    }
+    events = @{}
+    announcements = @{
+      'ann_3' = @{
+        postedAt = NowMs
+        description = 'Auditions next week — prepare a one-minute monologue.'
+        media = @{ type = 'none'; url = '' }
+      }
+    }
+    banned = @{}
+  }
+)
+
+foreach ($cio in $cios) {
+  $json = $cio | ConvertTo-Json -Depth 8
+  $resp = Invoke-RestMethod -Uri ("{0}/cios.json{1}" -f $baseUrl, $auth) -Method Post -Body $json -ContentType 'application/json'
+  Write-Output "Created CIO id: $($resp.name)"
+}
+
+# commit overwrite
